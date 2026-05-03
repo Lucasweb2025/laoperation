@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>L.A CUSTOM - Relatório Abril</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #08080c;
+            --card-bg: rgba(26, 26, 36, 0.9);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: #a0a0b8;
+            --accent-ppf: #00f2fe;
+            --accent-wash: #ffdf00;
+            --accent-film: #fe0979;
+            --accent-out: #ff8000;
+            --success: #00ff88;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at top right, rgba(0, 242, 254, 0.08), transparent);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        header { text-align: center; margin-bottom: 30px; padding-top: 10px; }
+        
+        h1.brand {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1.8rem, 8vw, 3rem);
+            font-weight: 900;
+            letter-spacing: 4px;
+            margin: 0;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, var(--accent-ppf), #fff, var(--accent-film));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--accent-ppf);
+            letter-spacing: 2px;
+            font-size: 0.75rem;
+            margin-top: 8px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .dashboard { max-width: 1200px; margin: 0 auto; display: grid; gap: 20px; }
+
+        .kpi-row { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+            gap: 15px; 
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 20px 15px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .kpi-title { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .kpi-value { font-size: clamp(2rem, 10vw, 2.8rem); font-weight: 900; font-family: 'Montserrat'; line-height: 1; }
+        .kpi-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; font-weight: 500; }
+
+        .card-ppf { border-bottom: 4px solid var(--accent-ppf); }
+        .card-wash { border-bottom: 4px solid var(--accent-wash); }
+        .card-film { border-bottom: 4px solid var(--accent-film); }
+        .card-out { border-bottom: 4px solid var(--accent-out); }
+
+        .main-content { display: grid; grid-template-columns: 1.8fr 1fr; gap: 20px; }
+
+        /* AJUSTE AQUI: Travei a altura para não ficar infinito */
+        .chart-container { 
+            background: var(--card-bg); 
+            padding: 20px; 
+            border-radius: 20px; 
+            border: 1px solid var(--border-color); 
+            height: 350px; 
+            position: relative;
+        }
+        
+        .side-card { 
+            background: var(--card-bg); 
+            padding: 20px; 
+            border-radius: 20px; 
+            border: 1px solid var(--border-color); 
+        }
+
+        .side-card h3 { 
+            font-family: 'Montserrat'; 
+            font-size: 0.9rem; 
+            color: var(--accent-ppf); 
+            margin: 0 0 15px 0; 
+            text-transform: uppercase; 
+        }
+
+        .rank-item { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 12px 0; 
+            border-bottom: 1px solid rgba(255,255,255,0.05); 
+        }
+
+        .rank-name { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+        .rank-val { 
+            background: rgba(0, 242, 254, 0.1); 
+            color: var(--accent-ppf); 
+            padding: 3px 10px; 
+            border-radius: 8px; 
+            font-weight: 900; 
+            font-size: 0.8rem;
+        }
+
+        .table-container { 
+            background: var(--card-bg); 
+            padding: 20px; 
+            border-radius: 20px; 
+            border: 1px solid var(--border-color); 
+            overflow-x: auto; 
+        }
+        
+        .table-container h3 { font-family: 'Montserrat'; font-size: 0.9rem; margin: 0 0 15px 0; text-transform: uppercase; }
+        
+        table { width: 100%; border-collapse: collapse; min-width: 500px; }
+        th { text-align: left; padding: 10px; color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+        td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 0.85rem; }
+        
+        .status-badge { 
+            background: rgba(0, 255, 136, 0.1); 
+            color: var(--success); 
+            padding: 4px 8px; 
+            border-radius: 6px; 
+            font-weight: 700; 
+            font-size: 0.65rem; 
+        }
+
+        @media (max-width: 850px) {
+            .main-content { grid-template-columns: 1fr; }
+            body { padding: 15px; }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-row { grid-template-columns: 1fr 1fr; }
+            .kpi-card { padding: 15px 10px; }
+            h1.brand { letter-spacing: 2px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 class="brand">L.A CUSTOM</h1>
+        <p class="subtitle">Relatório Operacional - Mês de Abril</p>
+    </header>
+
+    <div class="dashboard">
+        <div class="kpi-row">
+            <div class="kpi-card card-ppf">
+                <div class="kpi-title">Serviços de PPF</div>
+                <div class="kpi-value" style="color: var(--accent-ppf);">11</div>
+                <div class="kpi-desc">Incluindo Full e Partes</div>
+            </div>
+            <div class="kpi-card card-wash">
+                <div class="kpi-title">Lavagem Standard</div>
+                <div class="kpi-value" style="color: var(--accent-wash);">14</div>
+                <div class="kpi-desc">Veículos Atendidos</div>
+            </div>
+            <div class="kpi-card card-film">
+                <div class="kpi-title">Serviços de Film</div>
+                <div class="kpi-value" style="color: var(--accent-film);">4</div>
+                <div class="kpi-desc">Películas e Antivandalismo</div>
+            </div>
+            <div class="kpi-card card-out">
+                <div class="kpi-title">Serviços Terceiros</div>
+                <div class="kpi-value" style="color: var(--accent-out);">3</div>
+                <div class="kpi-desc">Pintura / Rodas / Mart.</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="chart-container">
+                <h3 style="text-align: center; color: var(--text-muted); margin-bottom: 20px; font-size: 0.8rem; text-transform: uppercase;">Comparativo de Volume</h3>
+                <canvas id="mainChart"></canvas>
+            </div>
+
+            <div class="side-card">
+                <h3>Top 5 Clientes</h3>
+                <div class="rank-item"><span class="rank-name">DANIEL PRIMO</span><span class="rank-val">2</span></div>
+                <div class="rank-item"><span class="rank-name">ALAN KARL CAVALCANTI</span><span class="rank-val">1</span></div>
+                <div class="rank-item"><span class="rank-name">ANDRE LUIZ BARBOSA</span><span class="rank-val">1</span></div>
+                <div class="rank-item"><span class="rank-name">JOSE LEONARDO VIEIRA</span><span class="rank-val">1</span></div>
+                <div class="rank-item"><span class="rank-name">MARCELLO BRAGA</span><span class="rank-val">1</span></div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h3>Destaques das Entregas de Abril</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Veículo</th>
+                        <th>Cliente</th>
+                        <th>Serviço</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>BMW X3</strong></td><td>Gabriel Ramos</td><td>Sequência Standard</td><td><span class="status-badge">ENTREGUE</span></td></tr>
+                    <tr><td><strong>MERCEDES-AMG CLA 45</strong></td><td>Rodolfo Almeida</td><td>Lavagem</td><td><span class="status-badge">ENTREGUE</span></td></tr>
+                    <tr><td><strong>GWM TANK</strong></td><td>Daniel Primo</td><td>Film</td><td><span class="status-badge">ENTREGUE</span></td></tr>
+                    <tr><td><strong>CAMARO</strong></td><td>Marcello Braga</td><td>Sequência Standard</td><td><span class="status-badge">ENTREGUE</span></td></tr>
+                    <tr><td><strong>911 TURBO S</strong></td><td>Ricardo</td><td>PPF Full / Standard</td><td><span class="status-badge">ENTREGUE</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        Chart.defaults.color = '#8b8b9e';
+        Chart.defaults.font.family = 'Inter';
+
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Lavagem', 'PPF', 'Film', 'Terceiros'],
+                datasets: [{
+                    label: 'Quantidade',
+                    data: [14, 11, 4, 3],
+                    backgroundColor: ['#ffdf00', '#00f2fe', '#fe0979', '#ff8000'],
+                    borderRadius: 8,
+                    barThickness: 'flex',
+                    maxBarThickness: 40
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        max: 20, // AJUSTE AQUI: Limita a altura da escala
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { stepSize: 5 }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
